@@ -180,6 +180,7 @@ class ImageDataset(torch.utils.data.Dataset):
         self.root = root
 
         if paths is None:
+            print("ImageDataset path is None")
             paths = []
             for g in conf.globs:
                 paths += glob.glob((Path(root) / "**" / g).as_posix(), recursive=True)
@@ -189,6 +190,7 @@ class ImageDataset(torch.utils.data.Dataset):
             self.names = [Path(p).relative_to(root).as_posix() for p in paths]
             logger.info(f"Found {len(self.names)} images in root {root}.")
         else:
+            print("ImageDataset path is not None")
             if isinstance(paths, (Path, str)):
                 self.names = parse_image_lists(paths)
             elif isinstance(paths, collections.Iterable):
@@ -255,8 +257,11 @@ def main(
         logger.info("Skipping the extraction.")
         return feature_path
 
+    # 加载特征提取的模型
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    # 这个应该是从 extractors 下面对应的特征提取中去创建模型
     Model = dynamic_load(extractors, conf["model"]["name"])
+    # 根据配置参数去创建模型
     model = Model(conf["model"]).eval().to(device)
 
     loader = torch.utils.data.DataLoader(
@@ -269,9 +274,9 @@ def main(
 
         pred["image_size"] = original_size = data["original_size"][0].numpy()
         if "keypoints" in pred:
-            size = np.array(data["image"].shape[-2:][::-1])
-            scales = (original_size / size).astype(np.float32)
-            pred["keypoints"] = (pred["keypoints"] + 0.5) * scales[None] - 0.5
+            size = np.array(data["image"].shape[-2:][::-1]) # 获取图像的高度和宽度
+            scales = (original_size / size).astype(np.float32) # 计算缩放比例
+            pred["keypoints"] = (pred["keypoints"] + 0.5) * scales[None] - 0.5 # 调整关键点坐标
             if "scales" in pred:
                 pred["scales"] *= scales.mean()
             # add keypoint uncertainties scaled to the original resolution
@@ -283,13 +288,20 @@ def main(
                 if (dt == np.float32) and (dt != np.float16):
                     pred[k] = pred[k].astype(np.float16)
 
+        # 以追加模式("a")打开HDF5文件
+        # libver="latest"使用最新版本的HDF5库特性
+        # 使用with语句确保文件正确关闭
         with h5py.File(str(feature_path), "a", libver="latest") as fd:
             try:
+                # 如果已存在同名组，先删除。类似于文件夹的概念。
                 if name in fd:
                     del fd[name]
+                # 创建新的组(group)，用于组织数据
                 grp = fd.create_group(name)
+                # 将预测结果中的每个键值对保存为数据集(dataset)
                 for k, v in pred.items():
                     grp.create_dataset(k, data=v)
+                # 如果包含关键点数据，则添加不确定性作为属性(attribute)
                 if "keypoints" in pred:
                     grp["keypoints"].attrs["uncertainty"] = uncertainty
             except OSError as error:

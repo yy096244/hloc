@@ -15,10 +15,14 @@ def main(model, output, num_matched):
 
     logger.info("Extracting image pairs from covisibility info...")
     pairs = []
+    
+    # 遍历所有的图像
     for image_id, image in tqdm(images.items()):
+        # 找到与该图像共视的点, 这个是已经成功三角化的点
         matched = image.point3D_ids != -1
         points3D_covis = image.point3D_ids[matched]
 
+        # 记录该特征点在哪些图像中出现过并对相应的camera_id去计数
         covis = defaultdict(int)
         for point_id in points3D_covis:
             for image_covis_id in points3D[point_id].image_ids:

@@ -178,6 +178,7 @@ def main(
 
     if features_ref is None:
         features_ref = features_q
+    # print("in function : ", str(features_q))
     match_from_paths(conf, pairs, matches, features_q, features_ref, overwrite)
 
     return matches
@@ -232,7 +233,7 @@ def match_from_paths(
     if len(pairs) == 0:
         logger.info("Skipping the matching.")
         return
-
+    # 选择模型匹配的网络
     device = "cuda" if torch.cuda.is_available() else "cpu"
     Model = dynamic_load(matchers, conf["model"]["name"])
     model = Model(conf["model"]).eval().to(device)

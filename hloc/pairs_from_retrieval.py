@@ -86,23 +86,29 @@ def main(
 
     # We handle multiple reference feature files.
     # We only assume that names are unique among them and map names to files.
+    # 如果没有指定 db_descriptors 的时候，就是自己和自己的匹配。适用于sfm的时候去找对应的回环
     if db_descriptors is None:
         db_descriptors = descriptors
     if isinstance(db_descriptors, (Path, str)):
         db_descriptors = [db_descriptors]
+    # aachen/pipeline.py中的demo中，这里的db_descriptors与descriptors是同一个文件
     name2db = {n: i for i, p in enumerate(db_descriptors) for n in list_h5_names(p)}
     db_names_h5 = list(name2db.keys())
     query_names_h5 = list_h5_names(descriptors)
 
+    # 从数据库中读取出来图像
     if db_model:
         images = read_images_binary(db_model / "images.bin")
         db_names = [i.name for i in images.values()]
-    else:
+    else: # 如果不指定 db_names 的情况下。则会从查询的db中去获取图像
         db_names = parse_names(db_prefix, db_list, db_names_h5)
     if len(db_names) == 0:
         raise ValueError("Could not find any database image.")
+
+    # 从查询中读取出来图像。即需要查询的图像。
     query_names = parse_names(query_prefix, query_list, query_names_h5)
 
+    # 计算相似度。这里也就是自匹配？
     device = "cuda" if torch.cuda.is_available() else "cpu"
     db_desc = get_descriptors(db_names, db_descriptors, name2db)
     query_desc = get_descriptors(query_names, descriptors)

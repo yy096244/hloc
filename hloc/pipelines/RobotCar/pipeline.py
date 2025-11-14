@@ -113,7 +113,7 @@ def run(args):
         prepend_camera_name=True,
     )
 
-
+# https://data.ciirc.cvut.cz/public/projects/2020VisualLocalization/RobotCar-Seasons/
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(

@@ -15,6 +15,7 @@ def main(
     ref_list: Optional[Union[Path, List[str]]] = None,
     ref_features: Optional[Path] = None,
 ):
+    # image_list 格式转换以及数据预处理
     if image_list is not None:
         if isinstance(image_list, (str, Path)):
             names_q = parse_image_lists(image_list)
@@ -27,6 +28,7 @@ def main(
     else:
         raise ValueError("Provide either a list of images or a feature file.")
 
+    # 如果不提供目标特征，则执行自匹配
     self_matching = False
     if ref_list is not None:
         if isinstance(ref_list, (str, Path)):
@@ -41,6 +43,7 @@ def main(
         self_matching = True
         names_ref = names_q
 
+    # 生成类似于对角线的匹配
     pairs = []
     for i, n1 in enumerate(names_q):
         for j, n2 in enumerate(names_ref):
