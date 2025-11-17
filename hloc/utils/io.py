@@ -60,15 +60,18 @@ def find_pair(hfile: h5py.File, name0: str, name1: str):
     pair = names_to_pair_old(name1, name0)
     if pair in hfile:
         return pair, True
-    raise ValueError(
-        f"Could not find pair {(name0, name1)}... "
-        "Maybe you matched with a different list of pairs? "
-    )
+    return None, None
+    # raise ValueError(
+    #     f"Could not find pair {(name0, name1)}... "
+    #     "Maybe you matched with a different list of pairs? "
+    # )
 
 
 def get_matches(path: Path, name0: str, name1: str) -> Tuple[np.ndarray]:
     with h5py.File(str(path), "r", libver="latest") as hfile:
         pair, reverse = find_pair(hfile, name0, name1)
+        if pair == None:
+            return [], []
         matches = hfile[pair]["matches0"].__array__()
         scores = hfile[pair]["matching_scores0"].__array__()
     idx = np.where(matches != -1)[0]

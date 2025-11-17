@@ -243,7 +243,6 @@ def match_from_paths(
         dataset, num_workers=5, batch_size=1, shuffle=False, pin_memory=True
     )
     writer_queue = WorkQueue(partial(writer_fn, match_path=match_path), 5)
-
     for idx, data in enumerate(tqdm(loader, smoothing=0.1)):
         data = {
             k: v if k.startswith("image") else v.to(device, non_blocking=True)

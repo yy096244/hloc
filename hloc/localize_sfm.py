@@ -79,12 +79,17 @@ def pose_from_cluster(
     matches_path: Path,
     **kwargs,
 ):
+    # 首先获取 query 图像的特征点
+    print("features_path : ", features_path)
+    print("qname : ", qname)
     kpq = get_keypoints(features_path, qname)
     kpq += 0.5  # COLMAP coordinates
 
     kp_idx_to_3D = defaultdict(list)
     kp_idx_to_3D_to_db = defaultdict(lambda: defaultdict(list))
     num_matches = 0
+    
+    # 遍历各数据库。获取数据库中的图像。
     for i, db_id in enumerate(db_ids):
         image = localizer.reconstruction.images[db_id]
         if image.num_points3D == 0:
@@ -94,7 +99,21 @@ def pose_from_cluster(
             [p.point3D_id if p.has_point3D() else -1 for p in image.points2D]
         )
 
+        # print("matches_path : ", matches_path)
+        # print("qname : ", qname)
+        # print("image.name : ", image.name)
+        
+        # 这个是不是应该在目标的图像中去查找呢？
+        # if image.name != "images/P1180317.JPG":
+        #     continue
+        
+        # 如果找不到match，则跳过。允许找不到匹配关系
         matches, _ = get_matches(matches_path, qname, image.name)
+        
+        if len(matches) == 0:
+            continue
+        
+        print("get matches ok")
         matches = matches[points3D_ids[matches[:, 1]] != -1]
         num_matches += len(matches)
         for idx, m in matches:

@@ -95,6 +95,8 @@ def main(
     name2db = {n: i for i, p in enumerate(db_descriptors) for n in list_h5_names(p)}
     db_names_h5 = list(name2db.keys())
     query_names_h5 = list_h5_names(descriptors)
+    
+    print("query_name : ", query_names_h5)
 
     # 从数据库中读取出来图像
     if db_model:
@@ -106,6 +108,8 @@ def main(
         raise ValueError("Could not find any database image.")
 
     # 从查询中读取出来图像。即需要查询的图像。
+    # 读取 query 中的图像的文件名称
+    print("parse_names")
     query_names = parse_names(query_prefix, query_list, query_names_h5)
 
     # 计算相似度。这里也就是自匹配？
